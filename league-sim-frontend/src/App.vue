@@ -1,18 +1,26 @@
 <script setup>
-import { ref, watch, nextTick } from 'vue';
-import { getCurrentInstance } from 'vue';
+import { ref, watch, nextTick, onMounted } from "vue";
+import { getCurrentInstance } from "vue";
 import * as wasm from "league-sim";
-import Button from 'primevue/button';
-import Dropdown from 'primevue/dropdown';
-import Message from 'primevue/message';
+import Button from "primevue/button";
+import Dropdown from "primevue/dropdown";
+import Message from "primevue/message";
+import ChampionSelect from "./components/ChampionSelect.vue";
 import TabPanel from './components/TabPanel.vue';
 import DataTable from './components/DataTable.vue';
 import ChampionIcon from './components/icons/ChampionIcon.vue';
 import GitHubIcon from './components/icons/GitHubIcon.vue';
 const tabPanelRef = ref(null);
 const dataTableRef = ref(null);
-const errorMessage = ref('');
+const errorMessage = ref("");
 const isSimulationRunning = ref(false);
+const championSelectRef = ref(null);
+const selectedChampion = ref("Khazix");
+
+onMounted(() => {
+  // Show champion select modal when the app loads
+  setTimeout(() => championSelectRef.value?.show(), 0);
+});
 
 // Simulation mode
 const simulationModes = [
@@ -103,9 +111,9 @@ watch(() => selectedMode.value, () => {
     <div class="side-panel">
       <div class="side-panel-content">
         <div class="header">
-          <div class="logo-container">
+          <div class="logo-container" @click="championSelectRef.show()">
             <span class="logo-text">LeagueSim</span>
-            <ChampionIcon champion="Khazix" size="48" />
+            <ChampionIcon :champion="selectedChampion" size="48" />
           </div>
         </div>
         <div class="field mb-4">
@@ -143,6 +151,7 @@ watch(() => selectedMode.value, () => {
     <div class="main-content">
       <TabPanel ref="tabPanelRef" :mode="selectedMode.code" />
       <DataTable ref="dataTableRef" />
+      <ChampionSelect ref="championSelectRef" @select="selectedChampion = $event" />
     </div>
   </div>
 </template>
@@ -210,6 +219,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  cursor: pointer;
 }
 
 .logo-text {
