@@ -1,12 +1,44 @@
 <script setup>
 import { ref, watch, computed, onMounted } from 'vue';
-import runesImage from '../assets/images/runes.png';
-import skillOrderImage from '../assets/images/skill_order.png';
+// Computed properties for dynamic image paths
+const runesImage = computed(() => {
+    return new URL(`../assets/images/champions/${props.champion.toLowerCase()}/runes.png`, import.meta.url).href;
+});
+
+const skillOrderImage = computed(() => {
+    return new URL(`../assets/images/champions/${props.champion.toLowerCase()}/skill_order.png`, import.meta.url).href;
+});
 
 const props = defineProps({
     mode: {
         type: String,
         required: true
+    },
+    champion: {
+        type: String,
+        required: true
+    }
+});
+
+// Watch for attacker changes and update state accordingly
+watch(() => props.champion, (newChampion) => {
+    // Reset attacker-specific settings when attacker changes
+    if (newChampion === 'Khazix') {
+        isolatedTarget.value = true;
+        qEvolved.value = true;
+        rEvolved.value = false;
+        unseenThreatBuff.value = true;
+    } else if (newChampion === 'Jinx') {
+        passiveStacks.value = 0;
+        selectedWeapon.value = 'minigun';
+    } else {
+        // Reset all champion-specific settings
+        isolatedTarget.value = false;
+        qEvolved.value = false;
+        rEvolved.value = false;
+        unseenThreatBuff.value = false;
+        passiveStacks.value = 0;
+        selectedWeapon.value = 'minigun';
     }
 });
 
@@ -49,18 +81,18 @@ const availableItems = computed(() => {
     );
 });
 
-// Champion stats
+// Attacker stats
 const level = ref(18);
 const healthPercentage = ref(100);
 
 // Ability sequence
 const abilitySequence = ref([]);
 const availableAbilities = [
-    { id: 'Q', name: 'Q - Taste Their Fear' },
-    { id: 'W', name: 'W - Void Spike' },
-    { id: 'E', name: 'E - Leap' },
-    { id: 'R', name: 'R - Void Assault' },
-    { id: 'AA', name: 'Auto Attack' }
+    { id: 'Q', name: { khazix: 'Q - Taste Their Fear', jinx: 'Q - Switcheroo!' } },
+    { id: 'W', name: { khazix: 'W - Void Spike', jinx: 'W - Zap!' } },
+    { id: 'E', name: { khazix: 'E - Leap', jinx: 'E - Flame Chompers!' } },
+    { id: 'R', name: { khazix: 'R - Void Assault', jinx: 'R - Super Mega Death Rocket!' } },
+    { id: 'AA', name: { khazix: 'Auto Attack', jinx: 'Auto Attack' } }
 ];
 
 const addAbility = (ability) => {
@@ -81,11 +113,15 @@ const clearAbilities = () => {
     }
 };
 
-// Champion evolution settings
+// Khazix specific settings
 const isolatedTarget = ref(true);
 const qEvolved = ref(true);
 const rEvolved = ref(false);
 const unseenThreatBuff = ref(true);
+
+// Jinx specific settings
+const passiveStacks = ref(0);
+const selectedWeapon = ref('minigun'); // 'minigun' for Pow-Pow or 'rocket' for Fishbones
 
 // Runes
 const darkHarvestStacks = ref(0);
@@ -169,12 +205,19 @@ const getState = () => {
     return {
         mode: props.mode,
         champion: {
+            name: props.champion,
             level: level.value,
             healthPercentage: healthPercentage.value,
+
+            // kha'zix specific
             isolatedTarget: isolatedTarget.value,
             qEvolved: qEvolved.value,
             rEvolved: rEvolved.value,
             unseenThreatBuff: unseenThreatBuff.value,
+
+            // jinx specific
+            passiveStacks: passiveStacks.value,
+            selectedWeapon: selectedWeapon.value,
         },
         runes: {
             darkHarvestStacks: darkHarvestStacks.value,
@@ -226,11 +269,11 @@ defineExpose({
 <template>
     <TabView class="light-theme">
         <Message v-if="errorMessage" severity="error" :text="errorMessage" />
-        <TabPanel header="Champion">
-            <h2>Champion Settings</h2>
+        <TabPanel header="Attacker">
+            <h2>Attacker Settings</h2>
             <div class="input-group">
                 <div class="field">
-                    <label for="level">Champion Level</label>
+                    <label for="level">Attacker Level</label>
                     <InputNumber id="level" v-model="level" :min="1" :max="18" showButtons buttonLayout="horizontal"
                         incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus" />
                 </div>
@@ -240,7 +283,8 @@ defineExpose({
                         buttonLayout="horizontal" incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus" />
                 </div>
             </div>
-            <div class="checkbox-group">
+            <h3 class="pt-5">Champion specific settings</h3>
+            <div v-if="champion === 'Khazix'" class="checkbox-group">
                 <div class="field-checkbox">
                     <Checkbox v-model="isolatedTarget" :binary="true" inputId="isolatedTarget" />
                     <label for="isolatedTarget">Isolated target</label>
@@ -256,6 +300,25 @@ defineExpose({
                 <div class="field-checkbox">
                     <Checkbox v-model="unseenThreatBuff" :binary="true" inputId="unseenThreatBuff" />
                     <label for="unseenThreatBuff">Start with Unseen Threat buff</label>
+                </div>
+            </div>
+
+            <div v-if="champion === 'Jinx'" class="input-group">
+                <div class="field">
+                    <label for="passiveStacks">Passive stacks</label>
+                    <InputNumber id="passiveStacks" v-model="passiveStacks" :min="0" :max="5" showButtons
+                        buttonLayout="horizontal" incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus" />
+                </div>
+                <div class="field">
+                    <label for="selectedWeapon">Selected weapon</label>
+                    <div class="field-radiobutton">
+                        <RadioButton id="minigun" v-model="selectedWeapon" value="minigun" />
+                        <label for="minigun">Pow-Pow, the minigun</label>
+                    </div>
+                    <div class="field-radiobutton">
+                        <RadioButton id="rocket" v-model="selectedWeapon" value="rocket" />
+                        <label for="rocket">Fishbones, the rocket launcher</label>
+                    </div>
                 </div>
             </div>
         </TabPanel>
@@ -321,7 +384,7 @@ defineExpose({
                     <label for="gameTime">Game
                         time (in min) <i class="pi pi-info-circle"
                             style="font-size: 0.8rem; margin-left: 0.2rem; color: var(--text-color-secondary);"
-                            v-tooltip.right="'The time in-game when the champion starts with the first ability. This can influence stats provided by scaling runes (such as Gathering Storm).'"></i></label>
+                            v-tooltip.right="'The time in-game when the attacker starts with the first ability. This can influence stats provided by scaling runes (such as Gathering Storm).'"></i></label>
                     <InputNumber id="gameTime" v-model="gameTime" :min="0" showButtons buttonLayout="horizontal"
                         incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus" />
                 </div>
@@ -413,8 +476,8 @@ defineExpose({
                     <h3>Available Abilities</h3>
                     <div class="abilities-grid">
                         <div v-for="ability in availableAbilities" :key="ability.id" class="ability-slot">
-                            <Button :label="ability.name" @click="addAbility(ability)"
-                                :disabled="props.mode === 'combo'" />
+                            <Button :label="champion === 'Khazix' ? ability.name.khazix : ability.name.jinx"
+                                @click="addAbility(ability)" :disabled="props.mode === 'combo'" />
                         </div>
                     </div>
                 </div>
@@ -454,7 +517,8 @@ defineExpose({
     margin-top: 1rem;
 }
 
-.field-checkbox {
+.field-checkbox,
+.field-radiobutton {
     display: flex;
     align-items: center;
     gap: 0.5rem;

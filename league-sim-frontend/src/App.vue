@@ -149,9 +149,9 @@ watch(() => selectedMode.value, () => {
       </div>
     </div>
     <div class="main-content">
-      <TabPanel ref="tabPanelRef" :mode="selectedMode.code" />
+      <TabPanel ref="tabPanelRef" :mode="selectedMode.code" :champion="selectedChampion" />
       <DataTable ref="dataTableRef" />
-      <ChampionSelect ref="championSelectRef" @select="selectedChampion = $event" />
+      <ChampionSelect ref="championSelectRef" v-model="selectedChampion" />
     </div>
   </div>
 </template>

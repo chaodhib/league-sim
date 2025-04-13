@@ -3,6 +3,11 @@
 </template>
 
 <script setup>
+import { ref, watch, computed, onMounted } from 'vue';
+const imageUrl = computed(() => {
+    return `http://ddragon.leagueoflegends.com/cdn/14.24.1/img/champion/${props.champion}.png`;
+});
+
 const props = defineProps({
     champion: {
         type: String,
@@ -13,8 +18,6 @@ const props = defineProps({
         default: '64'
     }
 });
-
-const imageUrl = `http://ddragon.leagueoflegends.com/cdn/14.24.1/img/champion/${props.champion}.png`;
 </script>
 
 <style scoped>

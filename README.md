@@ -8,7 +8,7 @@ A simulator for League of Legends champion abilities and item combinations, focu
 - **Combo Optimizer**: Discover optimal ability sequences for your chosen items
 - **Single Simulation**: Test specific item and ability combinations
 - **Detailed Configuration**:
-  - Champion settings (level, health, champion specific configs)
+  - Attacker settings (level, health, champion specific configs)
   - Target settings (armor, magic resistance, health)
   - Rune settings
   - Game state settings (crit handling, game time)

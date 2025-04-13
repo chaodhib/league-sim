@@ -49,6 +49,7 @@ struct SimulationInputData {
 
 #[derive(Debug, Clone, serde::Deserialize)]
 struct ChampionInputData {
+    name: String,
     level: u64,
     #[serde(rename(deserialize = "healthPercentage"))]
     health_percentage: f64,
@@ -210,8 +211,10 @@ fn optimize_items(input: SimulationInputData, runes: HashSet<Rune>) -> Vec<TopRe
         magic_resistance: input.target.magic_resistance as f64,
     };
 
+    let selected_champion = Champion::from_string(&input.champion.name.to_string()).unwrap();
+
     let static_data =
-        data_input::parse_files(Champion::Khazix, &input.selected_item_ids, &input.config);
+        data_input::parse_files(selected_champion, &input.selected_item_ids, &input.config);
 
     let perms = input
         .selected_item_ids
@@ -258,7 +261,7 @@ fn optimize_items(input: SimulationInputData, runes: HashSet<Rune>) -> Vec<TopRe
         };
 
         let mut game_params: GameParams<'_> = GameParams {
-            champion: Champion::Khazix,
+            champion: selected_champion,
             champion_data: &static_data.champion_data,
             champion_stats: &static_data.base_champion_stats,
             level: input.champion.level,
@@ -321,8 +324,10 @@ fn optimize_combo(input: SimulationInputData, runes: HashSet<Rune>) -> Vec<TopRe
         magic_resistance: input.target.magic_resistance as f64,
     };
 
+    let selected_champion = Champion::from_string(&input.champion.name.to_string()).unwrap();
+
     let static_data =
-        data_input::parse_files(Champion::Khazix, &input.selected_item_ids, &input.config);
+        data_input::parse_files(selected_champion, &input.selected_item_ids, &input.config);
 
     let selected_items: Vec<&ItemData> = static_data.items_map.values().collect();
     log(format!("selected_items: {:#?}", selected_items).as_str());
@@ -346,7 +351,7 @@ fn optimize_combo(input: SimulationInputData, runes: HashSet<Rune>) -> Vec<TopRe
     };
 
     let mut game_params: GameParams<'_> = GameParams {
-        champion: Champion::Khazix,
+        champion: selected_champion,
         champion_data: &static_data.champion_data,
         champion_stats: &static_data.base_champion_stats,
         level: input.champion.level,
@@ -488,8 +493,10 @@ fn run_single(input: SimulationInputData, runes: HashSet<Rune>) -> Vec<TopResult
         magic_resistance: input.target.magic_resistance as f64,
     };
 
+    let selected_champion = Champion::from_string(&input.champion.name.to_string()).unwrap();
+
     let static_data =
-        data_input::parse_files(Champion::Khazix, &input.selected_item_ids, &input.config);
+        data_input::parse_files(selected_champion, &input.selected_item_ids, &input.config);
 
     let mut selected_items: Vec<&ItemData> = Vec::new();
     for selected_item_id in input.selected_item_ids.iter() {
@@ -525,7 +532,7 @@ fn run_single(input: SimulationInputData, runes: HashSet<Rune>) -> Vec<TopResult
     };
 
     let mut game_params: GameParams<'_> = GameParams {
-        champion: Champion::Khazix,
+        champion: selected_champion,
         champion_data: &static_data.champion_data,
         champion_stats: &static_data.base_champion_stats,
         level: input.champion.level,

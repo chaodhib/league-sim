@@ -17,6 +17,7 @@ import InputNumber from 'primevue/inputnumber'
 import Checkbox from 'primevue/checkbox'
 import Tooltip from 'primevue/tooltip';
 import Message from 'primevue/message'
+import RadioButton from 'primevue/radiobutton';
 import VueForceNextTick from 'vue-force-next-tick'
 
 import 'primeicons/primeicons.css'
@@ -47,6 +48,7 @@ app.component('Tag', Tag)
 app.component('InputNumber', InputNumber)
 app.component('Checkbox', Checkbox)
 app.component('Message', Message)
+app.component('RadioButton', RadioButton)
 
 app.directive('tooltip', Tooltip);
 app.component('Tooltip', Tooltip);

@@ -4,7 +4,12 @@ import Dialog from 'primevue/dialog';
 import ChampionIcon from './icons/ChampionIcon.vue';
 
 const visible = ref(false);
-const selectedChampion = ref('Khazix');
+const props = defineProps({
+    modelValue: {
+        type: String,
+        default: 'Khazix'
+    }
+});
 
 const show = () => {
     visible.value = true;
@@ -12,11 +17,10 @@ const show = () => {
 
 defineExpose({ show });
 
-const emit = defineEmits(['select']);
+const emit = defineEmits(['select', 'update:modelValue']);
 
 const selectChampion = (champion) => {
-    selectedChampion.value = champion;
-    emit('select', champion);
+    emit('update:modelValue', champion);
     visible.value = false;
 };
 </script>
@@ -28,7 +32,10 @@ const selectChampion = (champion) => {
                 <ChampionIcon champion="Khazix" size="64" />
                 <span class="champion-name">Kha'Zix</span>
             </div>
-            <!-- More champions will be added here as they become supported -->
+            <div class="champion-item" @click="selectChampion('Jinx')">
+                <ChampionIcon champion="Jinx" size="64" />
+                <span class="champion-name">Jinx</span>
+            </div>
         </div>
     </Dialog>
 </template>

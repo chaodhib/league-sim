@@ -19,9 +19,20 @@ use super::{
     runes::{collect_runes_stats, Rune, RunesData},
 };
 
-#[derive(PartialEq)]
+#[derive(Clone, Copy, PartialEq)]
 pub enum Champion {
     Khazix,
+    Jinx,
+}
+
+impl Champion {
+    pub fn from_string(name: &str) -> Option<Champion> {
+        match name {
+            "Khazix" => Some(Champion::Khazix),
+            "Jinx" => Some(Champion::Jinx),
+            &_ => None,
+        }
+    }
 }
 
 #[derive(PartialEq, Clone, Copy)]
