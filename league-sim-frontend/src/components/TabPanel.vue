@@ -42,17 +42,6 @@ watch(() => props.champion, (newChampion) => {
     }
 });
 
-// Error message handling
-const errorMessage = computed(() => {
-    if (props.mode === 'items' && abilitySequence.value.length === 0) {
-        return 'In Item Optimizer mode, you must add at least one ability in the Ability Sequence (in the Abilities tab).';
-    }
-    if (props.mode === 'single' && abilitySequence.value.length === 0) {
-        return 'In Single Simulation mode, you must add at least one ability in the Ability Sequence (in the Abilities tab).';
-    }
-    return '';
-});
-
 // Initialize items if starting in Item Optimizer mode
 onMounted(() => {
     if (props.mode === 'items') {
@@ -163,7 +152,7 @@ const allItems = ref([
     { id: 3153, name: 'Blade of the Ruined King' },
     { id: 3158, name: 'Ionian Boots of Lucidity' },
     { id: 3006, name: 'Berserker\'s Greaves' },
-]);
+].sort((a, b) => a.name.localeCompare(b.name)));
 
 // General settings
 const topResultNumber = ref(100);
@@ -192,14 +181,20 @@ const magicResistance = ref(100);
 
 const getState = () => {
     // Validate based on mode
-    if (props.mode === 'items' && abilitySequence.value.length === 0) {
-        throw new Error('In Item Optimizer mode, you must add at least one ability in the Ability Sequence (in the Abilities tab).');
-    }
-    if (props.mode === 'single' && (abilitySequence.value.length === 0 || selectedItems.value.length === 0)) {
-        throw new Error('In Single Simulation mode, you must add at least one ability in the Ability Sequence (in the Abilities tab) and equip at least one item (in the Items tab).');
-    }
-    if (props.mode === 'combo' && selectedItems.value.length === 0) {
-        throw new Error('In Combo Optimizer mode, you must equip at least one item (in the Items tab)');
+    if (props.champion === 'Khazix') {
+        if (props.mode === 'items' && abilitySequence.value.length === 0) {
+            throw new Error('In Item Optimizer mode, you must add at least one ability in the Ability Sequence (in the Abilities tab).');
+        }
+        if (props.mode === 'single' && (abilitySequence.value.length === 0 || selectedItems.value.length === 0)) {
+            throw new Error('In Single Simulation mode, you must add at least one ability in the Ability Sequence (in the Abilities tab) and equip at least one item (in the Items tab).');
+        }
+        if (props.mode === 'combo' && selectedItems.value.length === 0) {
+            throw new Error('In Combo Optimizer mode, you must equip at least one item (in the Items tab)');
+        }
+    } else if (props.champion === 'Jinx') {
+        if (props.mode === 'single' && selectedItems.value.length === 0) {
+            throw new Error('In Single Simulation mode, you must equip at least one item (in the Items tab).');
+        }
     }
 
     return {
@@ -268,7 +263,6 @@ defineExpose({
 
 <template>
     <TabView class="light-theme">
-        <Message v-if="errorMessage" severity="error" :text="errorMessage" />
         <TabPanel header="Attacker">
             <h2>Attacker Settings</h2>
             <div class="input-group">
@@ -354,7 +348,7 @@ defineExpose({
             <div>Runes cannot be changed for now. Here are the one used:</div>
             <div class="runes-container">
                 <img :src="runesImage" alt="Runes" class="runes-image" />
-                <div class="field">
+                <div v-if="champion === 'Khazix'" class="field">
                     <label for="darkHarvestStacks">Dark Harvest Stacks</label>
                     <InputNumber id="darkHarvestStacks" v-model="darkHarvestStacks" :min="0" showButtons
                         buttonLayout="horizontal" incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus" />
@@ -454,7 +448,7 @@ defineExpose({
 
         <TabPanel header="Abilities">
             <h2>Ability Sequence</h2>
-            <div class="abilities-container">
+            <div class="abilities-container" v-if="champion === 'Khazix'">
                 <div class="selected-abilities">
                     <div class="abilities-header">
                         <h3>Selected Sequence {{ props.mode === 'combo' ? '(disabled in Combo Optimizer mode)' : '' }}
@@ -481,6 +475,10 @@ defineExpose({
                         </div>
                     </div>
                 </div>
+            </div>
+            
+            <div class="pt-5" v-if="champion === 'Jinx'">
+                Not implemented for Jinx (yet). Jinx will simply auto attack the target until it dies. Select her weapon in the attack tab.
             </div>
         </TabPanel>
 

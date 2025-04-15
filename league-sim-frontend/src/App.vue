@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, nextTick, onMounted } from "vue";
+import { ref, watch, computed, onMounted } from 'vue';
 import { getCurrentInstance } from "vue";
 import * as wasm from "league-sim";
 import Button from "primevue/button";
@@ -23,16 +23,18 @@ onMounted(() => {
 });
 
 // Simulation mode
-const simulationModes = [
+const simulationModes = computed(() => {
+    return [
   {
     name: 'Item Optimizer',
     code: 'items',
-    tooltip: 'Find the best item builds for maximum damage'
+    tooltip: 'Find the best item build for maximum damage'
   },
   {
     name: 'Combo Optimizer',
     code: 'combo',
-    tooltip: 'Find the most effective ability sequence to kill the target as quickly as possible'
+    tooltip: 'Find the most effective ability sequence to kill the target as quickly as possible',
+    disabled: selectedChampion.value !== 'Khazix'
   },
   {
     name: 'Single Simulation',
@@ -40,7 +42,9 @@ const simulationModes = [
     tooltip: 'Run a single simulation with the current settings'
   }
 ];
-const selectedMode = ref(simulationModes[0]);
+});
+
+const selectedMode = ref(simulationModes.value[0]);
 
 async function runSimulation() {
   const state = tabPanelRef.value.getState();
@@ -104,6 +108,13 @@ async function startSimulation() {
 watch(() => selectedMode.value, () => {
   errorMessage.value = '';
 });
+
+// Change mode to Item Optimizer when Jinx is selected
+watch(() => selectedChampion.value, (newChampion) => {
+  if (newChampion === 'Jinx') {
+    selectedMode.value = simulationModes.value[0]; // Item Optimizer mode
+  }
+});
 </script>
 
 <template>
@@ -124,7 +135,7 @@ watch(() => selectedMode.value, () => {
                 v-tooltip.right="'Item Optimizer: The user needs to input the ability sequence. The sim tests every item combination and finds the combination with the highest damage output.\n\nCombo Optimizer: The user needs to input the item build. The sim tests every ability combination and finds the quickest ability sequence to kill the target.\n\nSingle Simulation: Test a specific item build and ability sequence.'"></i>
             </span>
           </label>
-          <Dropdown id="mode" v-model="selectedMode" :options="simulationModes" optionLabel="name" class="w-full">
+          <Dropdown id="mode" v-model="selectedMode" :options="simulationModes" optionLabel="name" optionDisabled="disabled" class="w-full">
             <template #option="slotProps">
               <div class="p-2" v-tooltip.right="slotProps.option.tooltip">
                 {{ slotProps.option.name }}
